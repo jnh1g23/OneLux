@@ -56,22 +56,6 @@ export const gallery = [
     image: "/assets/img/gallery/img2.jpg",
   },
   {
-    id: 3,
-    image: "/assets/img/gallery/image3.png",
-  },
-  {
-    id: 4,
-    image: "/assets/img/gallery/img4.png",
-  },
-  {
-    id: 5,
-    image: "/assets/img/gallery/img5.png",
-  },
-  {
-    id: 6,
-    image: "/assets/img/gallery/img6.png",
-  },
-  {
     id: 7,
     image: "/assets/img/gallery/img7.png",
   },

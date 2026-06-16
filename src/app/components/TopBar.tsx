@@ -20,7 +20,7 @@ export default function TopBar() {
         <div className='container d-flex justify-content-center justify-content-md-between'>
             <div className='contact-info d-flex align-items-center'>
                 <i className='bi bi-phone d-flex align-items-center'>
-                    <span>+44 7773 457423</span>
+                    <span>+44 7549 202257</span>
                 </i>
                 <i className='bi bi-envelope d-flex align-items-center ms-4'>
                     <span>oneluxcatering@hotmail.com</span>

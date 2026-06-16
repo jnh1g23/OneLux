@@ -1,52 +1,117 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import { gallery } from "../data/data";
-import type GlightboxType from "glightbox";
-import "glightbox/dist/css/glightbox.min.css";
 import SectionTitle from "../components/SectionTitle";
-import GalleryItem from "../components/GalleryItem";
-import ImagePreloader from "../components/ImagePreloader";
+
 export default function Gallery() {
-  const [images, setImages] = useState<any | []>([]);
-  const getGalleryData = () => {
-    setImages(gallery);
+  const [current, setCurrent] = useState(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startAutoplay = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % gallery.length);
+    }, 4000);
   };
 
   useEffect(() => {
-    getGalleryData();
-  }, []);
-  useEffect(() => {
-    if (images.length === 0) return;
-
-    let lightbox: ReturnType<typeof GlightboxType> | null = null;
-    let cancelled = false;
-
-    import("glightbox").then(({ default: GLightbox }) => {
-      if (cancelled) return;
-      lightbox = GLightbox({ selector: ".gallery-lightbox" });
-    });
+    startAutoplay();
     return () => {
-      cancelled = true;
-      lightbox?.destroy();
+      if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [images]);
+  }, []);
+
+  const goPrev = () => {
+    setCurrent((prev) => (prev === 0 ? gallery.length - 1 : prev - 1));
+    startAutoplay(); // reset timer after manual click
+  };
+
+  const goNext = () => {
+    setCurrent((prev) => (prev + 1) % gallery.length);
+    startAutoplay(); // reset timer after manual click
+  };
+
+  if (gallery.length === 0) return null;
+
   return (
     <section id="gallery" className="gallery">
       <div className="container" data-aos="fade-up">
         <SectionTitle title="Gallery" subtitle="A Taste of What We Do" />
       </div>
-      <div className="container-fluid" data-aos="fade-up" data-aos-delay="100">
-        <div className="row g-0">
-          {images.length === 0
-            ? Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="col-md-4 col-lg-2 p-2">
-                  <ImagePreloader bufferColor="rgba(12,11,9,0.6)" showSpinner />
-                </div>
-              ))
-            : images.map((image: { id: number; image: string }) => (
-                <GalleryItem key={image.id} item={image} />
-              ))}
+
+      <div className="container" data-aos="fade-up" data-aos-delay="100">
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            maxWidth: 900,
+            margin: "0 auto",
+            height: 500,
+            overflow: "hidden",
+            borderRadius: 8,
+          }}
+        >
+          {gallery.map((item: { id: number; image: string }, index: number) => (
+            <Image
+              key={item.id}
+              src={item.image}
+              alt=""
+              fill
+              priority={index === 0}
+              style={{
+                objectFit: "cover",
+                opacity: index === current ? 1 : 0,
+                transition: "opacity 0.8s ease-in-out",
+                position: "absolute",
+              }}
+            />
+          ))}
+
+          <button
+            onClick={goPrev}
+            aria-label="Previous image"
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: 10,
+              transform: "translateY(-50%)",
+              background: "rgba(0,0,0,0.5)",
+              color: "#fff",
+              border: "none",
+              borderRadius: "50%",
+              width: 40,
+              height: 40,
+              cursor: "pointer",
+              zIndex: 2,
+              fontSize: 20,
+            }}
+          >
+            ‹
+          </button>
+
+          <button
+            onClick={goNext}
+            aria-label="Next image"
+            style={{
+              position: "absolute",
+              top: "50%",
+              right: 10,
+              transform: "translateY(-50%)",
+              background: "rgba(0,0,0,0.5)",
+              color: "#fff",
+              border: "none",
+              borderRadius: "50%",
+              width: 40,
+              height: 40,
+              cursor: "pointer",
+              zIndex: 2,
+              fontSize: 20,
+            }}
+          >
+            ›
+          </button>
         </div>
       </div>
     </section>
